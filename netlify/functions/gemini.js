@@ -6,7 +6,7 @@ export default async (req) => {
   const { prompt } = await req.json();
 
   const url =
-    "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash:generateContent?key=" +
+    "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" +
     process.env.GEMINI_API_KEY;
 
   const res = await fetch(url, {
@@ -14,13 +14,12 @@ export default async (req) => {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: { responseMimeType: "application/json" },
     }),
   });
 
   const data = await res.json();
-  // Gemini 응답에서 텍스트만 추출
-  const text =
-    data?.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
 
-  return Response.json({ text });
+  // 디버깅: Google 원본 응답을 그대로 반환
+  return Response.json({ raw: data });
 };
